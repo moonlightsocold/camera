@@ -1,0 +1,15 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"files.associations": {
+			"mman.h": "c",
+			"videodev2.h": "c",
+			"fb.h": "c",
+			"stat.h": "c"
+		}
+	}
+}
