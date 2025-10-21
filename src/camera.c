@@ -228,3 +228,9 @@ int camera_stream_on(void)
     return 0;
 }
 
+int camera_read_data()
+{
+    
+    return 0;
+}
+
