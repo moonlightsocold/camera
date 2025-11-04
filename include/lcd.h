@@ -1,8 +1,16 @@
 #ifndef __LCD_H
 #define __LCD_H
 
-int lcd_dev_init(void);
-void lcd_show_line(unsigned short* start, size_t length, int image_length);
-void lcd_destroy(void);
+typedef struct{
+    int width;
+    int height;
+    unsigned short* screen_base;
+    int screen_size;
+
+}lcd_device;
+
+int lcd_dev_init(lcd_device *dev);
+void lcd_display_buffer(lcd_device *lcd_dev, unsigned short* frame_buffer, int frame_width, int frame_height);
+void lcd_destroy(lcd_device *dev);
 
 #endif // !LCD_H

@@ -9,21 +9,16 @@
 #include <errno.h>
 #include <string.h>
 #include <linux/fb.h>
-#include "lcd.h"
+#include "my_pthread.h"
 
 #define FB_DEV "/dev/fb0"           //lcd设备节点
-
-static int lcd_width;
-static int lcd_height;
-static unsigned short *lcd_screen_base = NULL;
-static int lcd_screen_size;
 
 static int lcd_fd;
 static struct fb_var_screeninfo fb_var;
 static struct fb_fix_screeninfo fb_fix;
 
 
-int lcd_dev_init(void)
+int lcd_dev_init(lcd_device *dev)
 {
     if(0 > (lcd_fd = open(FB_DEV, O_RDWR))){
         perror("open fb error");
@@ -33,32 +28,36 @@ int lcd_dev_init(void)
     ioctl(lcd_fd, FBIOGET_VSCREENINFO, &fb_var);
     ioctl(lcd_fd, FBIOGET_FSCREENINFO, &fb_fix);
 
-    lcd_width = fb_var.xres;
-    lcd_height = fb_var.yres;
-    lcd_screen_size = fb_fix.line_length * fb_var.yres;
-    
+    dev->width = fb_var.xres;
+    dev->height = fb_var.yres;
+    dev->screen_size = fb_fix.line_length * fb_var.yres;
 
-    lcd_screen_base = mmap(NULL, lcd_screen_size, PROT_READ | PROT_WRITE, MAP_SHARED, lcd_fd, 0);
-    if(MAP_FAILED == (void*)lcd_screen_base){
+    dev->screen_base = mmap(NULL, dev->screen_size, PROT_READ | PROT_WRITE, MAP_SHARED, lcd_fd, 0);
+    if(MAP_FAILED == (void*)dev->screen_base){
         perror("mmap error");
         close(lcd_fd);
         return -1;
     }
 
-    memset(lcd_screen_base, 0xFF, lcd_screen_size);
+    memset(dev->screen_base, 0xFF, dev->screen_size);
 
     return 0;
 }
 
-void lcd_show_line(unsigned short* start, size_t length, int image_length)
-{   
-    memcpy(lcd_screen_base, start, length);
-    lcd_screen_base += lcd_width;
-    start += image_length;
+void lcd_display_buffer(lcd_device *lcd_dev, unsigned short* frame_buffer, int frame_width, int frame_height){
+    unsigned short* base = lcd_dev->screen_base;
+    unsigned short* start = frame_buffer;
+
+    for(int i = 0; i < frame_height; i++){
+        memcpy(base, start, frame_width * 2);
+        base += lcd_dev->width;
+        start += frame_width;
+    }
 }
 
-void lcd_destroy(void)
+void lcd_destroy(lcd_device *dev)
 {
-    free(lcd_screen_base);
+    close(lcd_fd);
+    munmap(dev->screen_base, dev->screen_size);
 }
 

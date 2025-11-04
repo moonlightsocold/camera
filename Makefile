@@ -17,7 +17,7 @@ L_flag := $(library_paths:%=-L%)
 # L_flag := $(foreach item,$(library_paths),-L$(item))
 
 compile_options := $(I_flag)
-link_options :=  $(L_flag) 
+link_options :=  $(L_flag) -lpthread
 
 objs/%.o : src/%.c
 	@mkdir -p $(dir $@)
